@@ -24,10 +24,33 @@ import { AuthorizationService } from '../../../services/authorization.service';
 import { StakeholderService } from '../../../services/stakeholder.service';
 import { isTvsCredit } from '../../../shared/client-rules';
 import { followCaseOrGoHome } from '../../../shared/next-stage';
-import { reportInvalidForm } from '../../../shared/form-errors';
+import { reportInvalidForm, saveErrorMessage } from '../../../shared/form-errors';
+import { wholeNumber } from '../../../shared/form-validators';
 
 // ✅ USE EXISTING SERVICE
 import { HistoryLoggerService } from '../../../services/history-logger.service';
+
+/** Labels that do not read like their control name, for the save messages. */
+const VEHICLE_FIELD_LABELS: Record<string, string> = {
+  yearOfMfg: 'Year of Mfg',
+  monthOfMfg: 'Month of Mfg',
+  engineCC: 'Engine CC',
+  rto: 'RTO',
+  idv: 'IDV',
+  insuranceValidUpTo: 'Insurance Valid Up To',
+  permitValidUpTo: 'Permit Valid Up To',
+  permitIssued: 'Permit Issued On',
+  fitnessValidTo: 'Fitness Valid To',
+  pollutionCertificateUpto: 'Pollution Valid Up To',
+  taxPaidUpTo: 'Tax Paid Up To',
+  exShowroomPrice: 'Ex-Showroom Price',
+  backlistStatus: 'Blacklist Status',
+  rcStatus: 'RC Status',
+  estimatedLifeRemaining: 'Estimated Life Remaining'
+};
+
+/** Far above any real engine or seat count, and inside what the backend can hold. */
+const MAX_COUNT = 999999;
 
 
 @Component({
@@ -57,7 +80,10 @@ export class ValuationUpdateComponent implements OnInit, OnDestroy {
 
   form!: FormGroup;
   loading = true;
+  /** Loading failed. Replaces the form, as there is nothing to show in it. */
   error: string | null = null;
+  /** Saving failed. Shown with the form, which still holds everything typed. */
+  saveError: string | null = null;
   saving = false;
   saveInProgress = false;
   submitInProgress = false;
@@ -172,17 +198,18 @@ export class ValuationUpdateComponent implements OnInit, OnDestroy {
       make: ['', Validators.required],
       model: ['', Validators.required],
       bodyType: ['', Validators.required],
-      yearOfMfg: [null, [Validators.required, Validators.min(1900)]],
-      monthOfMfg: [null, [Validators.required, Validators.min(1), Validators.max(12)]],
+      yearOfMfg: [null, [Validators.required, Validators.min(1900), Validators.max(9999), wholeNumber]],
+      monthOfMfg: [null, [Validators.required, Validators.min(1), Validators.max(12), wholeNumber]],
       colour: [''],
       fuel: [''],
 
       // Engine & Specs
       engineNumber: ['', Validators.required],
       chassisNumber: ['', Validators.required],
-      engineCC: [null, Validators.required],
+      // Decimals are rounded on save, see roundEngineCC
+      engineCC: [null, [Validators.required, Validators.max(MAX_COUNT)]],
       grossVehicleWeight: [null],
-      seatingCapacity: [null],
+      seatingCapacity: [null, [Validators.max(MAX_COUNT), wholeNumber]],
 
       // Registration & RTO
       dateOfRegistration: ['', Validators.required],
@@ -604,6 +631,23 @@ export class ValuationUpdateComponent implements OnInit, OnDestroy {
     return !!reg && reg !== (this.vehicleNumber || '').toUpperCase();
   }
 
+  /** Something was typed in the date field that is not a date. */
+  badDate(controlName: string): boolean {
+    return !!this.form.get(controlName)?.hasError('matDatepickerParse');
+  }
+
+  /**
+   * People type the engine size with decimals (597.7), but the backend holds a
+   * whole number and refused the entire form over it. Rounded the way the RC lookup
+   * rounds its own, and written back so the page shows what is saved.
+   */
+  private roundEngineCC(): void {
+    const c = this.form.get('engineCC')!;
+    if (typeof c.value === 'number' && !Number.isInteger(c.value)) {
+      c.setValue(Math.round(c.value));
+    }
+  }
+
   private toIsoDate(val: any): string {
     if (!val) return '';
     // Material hands back a Date at LOCAL midnight. toISOString() converts to UTC,
@@ -703,12 +747,30 @@ export class ValuationUpdateComponent implements OnInit, OnDestroy {
 
   /** Takes the user to the first field holding the save up and names what is missing. */
   private reportInvalid(): void {
-    this._snackBar.open(reportInvalidForm(this.form), 'Close', {
+    this._snackBar.open(reportInvalidForm(this.form, VEHICLE_FIELD_LABELS), 'Close', {
       duration: 6000, horizontalPosition: 'center', verticalPosition: 'top'
     });
   }
 
+  /**
+   * A failed save used to set `error`, which hides the form, so everything typed was
+   * lost over one bad field. The form now stays and the message names the field.
+   */
+  private showSaveError(err: any): void {
+    console.error('Saving vehicle details failed:', err);
+    this.saveError = saveErrorMessage(err, VEHICLE_FIELD_LABELS);
+    this.saveInProgress = false;
+    this.submitInProgress = false;
+    this.saving = false;
+    this._snackBar.open('⚠ ' + this.saveError, 'Close', {
+      duration: 10000, horizontalPosition: 'center', verticalPosition: 'top'
+    });
+    this.cdr.markForCheck();
+  }
+
   onSave() {
+    this.saveError = null;
+    this.roundEngineCC();
     if (this.form.invalid) {
       this.reportInvalid();
       return;
@@ -773,16 +835,14 @@ export class ValuationUpdateComponent implements OnInit, OnDestroy {
           // Update original data after successful save
           this.originalFormData = JSON.parse(JSON.stringify(this.form.getRawValue()));
         },
-        error: (err) => {
-          this.error = err.message || 'Save failed.';
-          this.saveInProgress = false;
-          this.saving = false;
-        }
+        error: (err) => this.showSaveError(err)
       });
   }
 
 
   onSubmit() {
+    this.saveError = null;
+    this.roundEngineCC();
     if (this.form.invalid) {
       this.reportInvalid();
       return;
@@ -861,11 +921,7 @@ export class ValuationUpdateComponent implements OnInit, OnDestroy {
             valuationType: this.valuationType
           });
         },
-        error: (err) => {
-          this.error = err.message || 'Submit failed.';
-          this.submitInProgress = false;
-          this.saving = false;
-        }
+        error: (err) => this.showSaveError(err)
       });
   }
 
