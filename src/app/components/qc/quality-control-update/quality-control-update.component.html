@@ -40,6 +40,15 @@
         </div>
       </div>
 
+      <!-- Before the amount below, so the reviewer can use it when setting one. -->
+      <app-market-range
+        [valuationId]="valuationId"
+        [vehicleNumber]="vehicleNumber"
+        [applicantContact]="applicantContact"
+        [vehicle]="report.vehicleDetails"
+        [stored]="report.valuationResponse">
+      </app-market-range>
+
       <div class="qc-card-grid">
         <div class="qc-card form-card">
           <div class="qc-card-label">Overall Rating</div>

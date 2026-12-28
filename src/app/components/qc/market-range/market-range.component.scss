@@ -1,0 +1,98 @@
+/* Matches the score panel above it on the QC form. */
+.mr {
+  margin: 10px 14px 0;
+  padding: 10px 16px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.mr-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mr-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.mr-again {
+  border: none;
+  background: none;
+  padding: 4px 0;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #037076;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.mr-text {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+  color: #475569;
+
+  &.mr-text--none { font-weight: 600; color: #b45309; }
+}
+
+.mr-why {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: #6b7280;
+}
+
+.mr-amounts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.mr-amount {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  span   { font-size: 0.68rem; font-weight: 700; color: #64748b; }
+  strong { font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+  &.mr-low strong  { color: #c2410c; }
+  &.mr-mid strong  { color: #037076; }
+  &.mr-high strong { color: #2e7d32; }
+}
+
+/* Three amounts do not fit side by side on a phone. */
+@media (max-width: 480px) {
+  .mr-amounts { grid-template-columns: 1fr; gap: 2px; }
+  .mr-amount  { flex-direction: row; align-items: baseline; justify-content: space-between; }
+}
+
+.mr-from {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: #475569;
+
+  summary { cursor: pointer; }
+}
+
+.mr-listing {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px dotted #e2e8f0;
+  color: inherit;
+  text-decoration: none;
+
+  strong { flex: none; color: #025054; }
+  span   { min-width: 0; overflow-wrap: anywhere; }
+  &:hover span { text-decoration: underline; }
+}

@@ -43,10 +43,14 @@
           <div class="qch-valuation">
             <div class="qchv-label">VALUATION</div>
             <div class="qchv-amount">₹{{ viewModel.valuationAmount | number }}</div>
-            <div class="qchv-range" [class.qchv-range--out]="!isInRange()">
+            <!-- No range, or no amount yet, is a different thing from an amount outside the range. -->
+            <div class="qchv-range qchv-range--none" *ngIf="!hasRange()">
+              {{ rangeLoading ? 'Looking up the market range…' : rangeNote }}
+            </div>
+            <div class="qchv-range" [class.qchv-range--out]="!isInRange()" *ngIf="hasRange() && viewModel.valuationAmount">
               {{ isInRange() ? '✓ Within market range' : '⚠ Outside market range' }}
             </div>
-            <div class="qchv-market-row">
+            <div class="qchv-market-row" *ngIf="hasRange()">
               <div class="qchv-mr-item qchv-mr-low">
                 <div class="qchv-mr-label">LOW</div>
                 <div class="qchv-mr-val">₹{{ viewModel.lowRange | number }}</div>
@@ -498,15 +502,15 @@
         <div class="qc-section-header">Valuation Quality</div>
         <div class="qc-card-grid" style="padding-top:12px;">
           <div class="qc-vinfo-card"><div class="qc-vinfo-label">VALUATION</div><div class="qc-vinfo-val">₹{{ viewModel.valuationAmount | number }}</div></div>
-          <div class="qc-vinfo-card"><div class="qc-vinfo-label">MARKET LOW</div><div class="qc-vinfo-val qc-vinfo-low">₹{{ viewModel.lowRange | number }}</div></div>
-          <div class="qc-vinfo-card"><div class="qc-vinfo-label">MARKET MID</div><div class="qc-vinfo-val qc-vinfo-mid">₹{{ viewModel.midRange | number }}</div></div>
-          <div class="qc-vinfo-card"><div class="qc-vinfo-label">MARKET HIGH</div><div class="qc-vinfo-val qc-vinfo-high">₹{{ viewModel.highRange | number }}</div></div>
+          <div class="qc-vinfo-card"><div class="qc-vinfo-label">MARKET LOW</div><div class="qc-vinfo-val qc-vinfo-low">{{ hasRange() ? '₹' + (viewModel.lowRange | number) : '—' }}</div></div>
+          <div class="qc-vinfo-card"><div class="qc-vinfo-label">MARKET MID</div><div class="qc-vinfo-val qc-vinfo-mid">{{ hasRange() ? '₹' + (viewModel.midRange | number) : '—' }}</div></div>
+          <div class="qc-vinfo-card"><div class="qc-vinfo-label">MARKET HIGH</div><div class="qc-vinfo-val qc-vinfo-high">{{ hasRange() ? '₹' + (viewModel.highRange | number) : '—' }}</div></div>
           <div class="qc-vinfo-card"><div class="qc-vinfo-label">VEHICLE SCORE</div><div class="qc-vinfo-val">{{ report.qualityControl?.overallRating || '—' }}</div></div>
         </div>
 
         <ng-container *ngIf="marketComparables.length">
           <div class="qc-sub-header">
-            MARKET RANGE FROM {{ marketComparables.length }} LISTING{{ marketComparables.length === 1 ? '' : 'S' }}<span *ngIf="marketRangeReadAt"> · READ {{ marketRangeReadAt | date:'d MMM y' | uppercase }}</span>
+            ASKING PRICES OF {{ marketComparables.length }} SIMILAR VEHICLE{{ marketComparables.length === 1 ? '' : 'S' }}<span *ngIf="marketRangeReadAt"> · READ {{ marketRangeReadAt | date:'d MMM y' | uppercase }}</span>
           </div>
           <div class="qc-listings">
             <a class="qc-listing" *ngFor="let c of marketComparables" [href]="c.url" target="_blank" rel="noopener noreferrer">

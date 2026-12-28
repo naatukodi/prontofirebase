@@ -12,6 +12,7 @@ import {
   VehicleDuplicateCheckResponse, 
   ExistingVehicleRecord 
 } from '../models/vehicle-duplicate-check.interface';
+import { MarketRange } from '../models/ValuationEstimate';
 
 @Injectable({
   providedIn: 'root'
@@ -127,20 +128,22 @@ export class ValuationService {
    *
    * Cheap on the server unless the case has no stored range, in which case it
    * generates one. Pass force to discard the stored value and ask again.
+   *
+   * Null when the request failed. A search that found nothing answers without amounts.
    */
   getMarketRange(
     valuationId: string,
     vehicleNumber: string,
     applicantContact: string,
     force = false
-  ): Observable<{ lowRange?: number | null; midRange?: number | null; highRange?: number | null } | null> {
+  ): Observable<MarketRange | null> {
     const params = new HttpParams()
       .set('vehicleNumber', vehicleNumber)
       .set('applicantContact', applicantContact)
       .set('force', String(force));
 
     return this.http
-      .get<any>(`${this.baseUrl}/${valuationId}/valuation`, { params })
+      .get<MarketRange>(`${this.baseUrl}/${valuationId}/valuation`, { params })
       .pipe(catchError(() => of(null)));
   }
 

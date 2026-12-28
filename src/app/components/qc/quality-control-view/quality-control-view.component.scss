@@ -217,6 +217,7 @@
   margin-top: 5px;
 
   &.qchv-range--out { color: #dc2626; }
+  &.qchv-range--none { color: #64748b; font-weight: 600; }
 }
 
 .qchv-market-row {
@@ -230,6 +231,7 @@
 
 .qchv-mr-item {
   flex: 1;
+  padding: 0 6px;
   display: flex;
   flex-direction: column;
   align-items: center;

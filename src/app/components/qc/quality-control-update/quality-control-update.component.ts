@@ -32,6 +32,7 @@ import { scoreInspection, scoreBand, ScoreBand, SectionScore } from '../../../sh
 // Components
 import { SharedModule } from '../../shared/shared.module/shared.module';
 import { WorkflowButtonsComponent } from '../../workflow-buttons/workflow-buttons.component';
+import { MarketRangeComponent } from '../market-range/market-range.component';
 
 // Mirrors the gallery-page slot definitions in ProntoPDFGeneration's
 // PdfReportService.ComposePhotoGalleryAndDisclaimer — keep in sync.
@@ -80,7 +81,7 @@ const QC_FIELD_LABELS: Record<string, string> = {
 @Component({
   selector: 'app-valuation-quality-control-update',
   standalone: true,
-  imports: [SharedModule, WorkflowButtonsComponent, CommonModule, FormsModule],
+  imports: [SharedModule, WorkflowButtonsComponent, MarketRangeComponent, CommonModule, FormsModule],
   templateUrl: './quality-control-update.component.html',
   styleUrls: ['./quality-control-update.component.scss']
 })
