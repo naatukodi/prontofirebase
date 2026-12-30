@@ -22,6 +22,7 @@ import { scoreInspection, SectionScore, mapVerdict, scoreBand } from '../../../s
 import { buildQcChecklist, applySavedChecklist } from '../../../shared/qc-checklist';
 import { manufacture, vehicleAgeYears } from '../../../shared/manufacture';
 import { odometerUnitLabel } from '../../../shared/odometer';
+import { noRangeReason } from '../../../shared/market-range';
 
 @Component({
   selector: 'app-final-report-view',
@@ -183,6 +184,8 @@ export class FinalReportComponent implements OnInit, OnDestroy {
 
   /** True while the range is being generated for a case that has none stored. */
   rangeLoading = false;
+  /** Why the case has no range, once the server has answered. */
+  rangeNote = '';
 
   /**
    * Asks the server for the market range when the case has none.
@@ -199,6 +202,7 @@ export class FinalReportComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (v: any) => {
           this.rangeLoading = false;
+          this.rangeNote = noRangeReason(v, this.report?.vehicleDetails);
           if (!v || !this.viewModel) return;
           this.viewModel.lowRange  = v.lowRange  ?? v.LowRange  ?? null;
           this.viewModel.midRange  = v.midRange  ?? v.MidRange  ?? null;

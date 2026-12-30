@@ -1,0 +1,40 @@
+<div class="mr">
+  <div class="mr-head">
+    <span class="mr-label">Market range</span>
+    <button type="button" class="mr-again" *ngIf="!searching" (click)="search(true)">Search again</button>
+  </div>
+
+  <p class="mr-text" *ngIf="searching">
+    Looking for similar vehicles on sale. This can take a minute, and you can carry on below.
+  </p>
+  <p class="mr-text" *ngIf="failed && hasRange && !searching">
+    The search did not work just now. This is the earlier range.
+  </p>
+
+  <ng-container *ngIf="hasRange">
+    <div class="mr-amounts">
+      <div class="mr-amount mr-low"><span>Low</span><strong>₹{{ range?.lowRange | number }}</strong></div>
+      <div class="mr-amount mr-mid"><span>Mid</span><strong>₹{{ range?.midRange | number }}</strong></div>
+      <div class="mr-amount mr-high"><span>High</span><strong>₹{{ range?.highRange | number }}</strong></div>
+    </div>
+
+    <details class="mr-from" *ngIf="listings.length">
+      <summary>
+        Asking prices of {{ listings.length }} similar vehicle{{ listings.length === 1 ? '' : 's' }}<span *ngIf="range?.generatedAt">, read {{ range?.generatedAt | date:'d MMM y' }}</span>
+      </summary>
+      <a class="mr-listing" *ngFor="let c of listings" [href]="c.url" target="_blank" rel="noopener noreferrer">
+        <strong>₹{{ c.price | number }}</strong>
+        <span>{{ c.site }}<ng-container *ngIf="c.year"> · {{ c.year }}</ng-container><ng-container *ngIf="c.km"> · {{ c.km | number }} km</ng-container><ng-container *ngIf="c.location"> · {{ c.location }}</ng-container></span>
+      </a>
+      <p class="mr-why" *ngIf="range?.rationale">{{ range?.rationale }}</p>
+    </details>
+  </ng-container>
+
+  <ng-container *ngIf="!hasRange && !searching">
+    <p class="mr-text mr-text--none">{{ noRange }}</p>
+    <details class="mr-from" *ngIf="range?.rationale">
+      <summary>What was searched</summary>
+      <p class="mr-why">{{ range?.rationale }}</p>
+    </details>
+  </ng-container>
+</div>

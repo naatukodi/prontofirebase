@@ -67,7 +67,10 @@
           <mat-datepicker-toggle *ngIf="!isViewOnly" matSuffix [for]="inspectionPicker"></mat-datepicker-toggle>
           <mat-datepicker #inspectionPicker></mat-datepicker>
 
-          <mat-error *ngIf="form.get('dateOfInspection')?.hasError('required')">
+          <mat-error *ngIf="form.get('dateOfInspection')?.hasError('matDatepickerParse')">
+            Enter the date as DD-MM-YYYY
+          </mat-error>
+          <mat-error *ngIf="form.get('dateOfInspection')?.hasError('required') && !form.get('dateOfInspection')?.hasError('matDatepickerParse')">
             Date is required.
           </mat-error>
           <mat-error *ngIf="form.get('dateOfInspection')?.hasError('futureDate')">

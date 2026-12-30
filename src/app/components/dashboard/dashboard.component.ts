@@ -19,7 +19,6 @@ import { MatTableModule } from '@angular/material/table';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatInputModule } from '@angular/material/input';
-import { MatNativeDateModule } from '@angular/material/core';
 import { FormsModule } from '@angular/forms';
 
 @Component({
@@ -32,7 +31,6 @@ import { FormsModule } from '@angular/forms';
     MatButtonModule,
     MatDatepickerModule,
     MatInputModule,
-    MatNativeDateModule,
     FormsModule
   ],
   templateUrl: './dashboard.component.html',

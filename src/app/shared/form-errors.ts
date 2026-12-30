@@ -66,3 +66,35 @@ export function reportInvalidForm(
   }
   return `${fields.length} fields still need attention, starting with ${fields.slice(0, 3).join(', ')}.`;
 }
+
+/**
+ * Message for a save that failed, for pages that keep the form on screen.
+ *
+ * The backend answers a field it cannot read with a 400 whose body lists the fields
+ * under `errors`. Angular's own `err.message` is only "Http failure response for
+ * <url>: 400 Bad Request", which never said which field to correct.
+ */
+export function saveErrorMessage(
+  err: any,
+  labels: Record<string, string> = {}
+): string {
+  const kept = 'Everything you typed is still on this page.';
+
+  if (err?.status === 0) {
+    return `Could not reach the server. Check the internet connection and save again. ${kept}`;
+  }
+
+  // The backend spells them "EngineCC" and "IDV"; our controls are "engineCC" and "idv".
+  const byLowerName = new Map(
+    Object.entries(labels).map(([name, label]) => [name.toLowerCase(), label])
+  );
+  const refused = Object.keys(err?.error?.errors ?? {})
+    .filter(name => name)
+    .map(name => byLowerName.get(name.toLowerCase()) ?? humanise(name));
+  if (refused.length > 0) {
+    return `Not saved. Please correct: ${refused.join(', ')}. ${kept}`;
+  }
+
+  const reason = err?.error?.message || (err?.status ? `error ${err.status}` : err?.message);
+  return `Saving did not finish${reason ? ` (${reason})` : ''}. Please try again. ${kept}`;
+}

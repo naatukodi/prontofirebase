@@ -31,6 +31,7 @@ import { odometerUnitLabel } from '../../../shared/odometer';
 // Components
 import { SharedModule } from '../../shared/shared.module/shared.module';
 import { WorkflowButtonsComponent } from '../../workflow-buttons/workflow-buttons.component';
+import { hasMarketRange, noRangeReason } from '../../../shared/market-range';
 
 @Component({
   selector: 'app-valuation-quality-control',
@@ -53,6 +54,10 @@ export class QualityControlViewComponent implements OnInit {
   marketComparables: ValuationComparable[] = [];
   marketRationale: string | null = null;
   marketRangeReadAt: string | null = null;
+  /** True while the server is still looking for similar vehicles. */
+  rangeLoading = false;
+  /** Why the case has no range, once the server has answered. */
+  rangeNote = '';
 
   // ── What the photos say (read-only mirror of the update page) ───────────
   aiRunning = false;
@@ -254,6 +259,35 @@ export class QualityControlViewComponent implements OnInit {
       'AVERAGE': '5.0', 'BELOW AVERAGE': '3.5', 'POOR': '2.5', 'VERY POOR': '1.5'
     };
     return map[raw.toUpperCase()] ?? raw;
+  }
+
+  hasRange(): boolean {
+    return hasMarketRange(this.viewModel);
+  }
+
+  /**
+   * Waits for the market range when the case has none yet.
+   *
+   * AVO submit starts the search and opens this page straight away, so the report read here
+   * is usually older than the range.
+   */
+  private ensureRange(): void {
+    if (this.hasRange() || this.rangeLoading) return;
+    this.rangeLoading = true;
+    this.valuationService
+      .getMarketRange(this.valuationId, this.vehicleNumber, this.applicantContact)
+      .subscribe(range => {
+        this.rangeLoading = false;
+        this.rangeNote = noRangeReason(range, this.report?.vehicleDetails);
+        if (!range || !hasMarketRange(range) || !this.viewModel) return;
+
+        this.viewModel.lowRange  = Number(range.lowRange);
+        this.viewModel.midRange  = Number(range.midRange);
+        this.viewModel.highRange = Number(range.highRange);
+        this.marketComparables = range.comparables ?? [];
+        this.marketRationale = range.rationale ?? null;
+        this.marketRangeReadAt = range.generatedAt ?? null;
+      });
   }
 
   isInRange(): boolean {
@@ -495,6 +529,7 @@ export class QualityControlViewComponent implements OnInit {
         this.marketComparables = ve?.comparables ?? [];
         this.marketRationale = ve?.rationale ?? null;
         this.marketRangeReadAt = ve?.generatedAt ?? null;
+        this.ensureRange();
         this.prefillChecklist();
 
         // Saved-only value for the quick-compare badge: stays "Waiting for

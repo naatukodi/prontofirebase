@@ -6,7 +6,6 @@ import { MatFormFieldModule }  from '@angular/material/form-field';
 import { MatInputModule }      from '@angular/material/input';
 import { MatButtonModule }     from '@angular/material/button';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatNativeDateModule } from '@angular/material/core';
 import { MatIconModule }       from '@angular/material/icon';
 import { MatCheckboxModule }   from '@angular/material/checkbox';
 import { MatSelectModule }     from '@angular/material/select';
@@ -28,8 +27,10 @@ import { ReactiveFormsModule } from '@angular/forms';
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
+    // No MatNativeDateModule here: each page importing this module would get its
+    // month-first date adapter instead of the day-first one main.ts provides, and
+    // a typed 05-12-2026 would be saved as 12 May.
     MatDatepickerModule,
-    MatNativeDateModule,
     MatIconModule,
     MatCheckboxModule,
     MatSelectModule,

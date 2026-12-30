@@ -149,11 +149,15 @@
         <mat-form-field appearance="fill">
           <mat-label>Year of Mfg</mat-label>
           <input matInput type="number" formControlName="yearOfMfg"/>
+          <mat-error *ngIf="form.get('yearOfMfg')?.hasError('required')">Required</mat-error>
+          <mat-error *ngIf="form.get('yearOfMfg')?.hasError('min') || form.get('yearOfMfg')?.hasError('max') || form.get('yearOfMfg')?.hasError('wholeNumber')">Enter a 4-digit year</mat-error>
         </mat-form-field>
 
         <mat-form-field appearance="fill">
           <mat-label>Month of Mfg</mat-label>
           <input matInput type="number" formControlName="monthOfMfg"/>
+          <mat-error *ngIf="form.get('monthOfMfg')?.hasError('required')">Required</mat-error>
+          <mat-error *ngIf="form.get('monthOfMfg')?.hasError('min') || form.get('monthOfMfg')?.hasError('max') || form.get('monthOfMfg')?.hasError('wholeNumber')">Enter a month, 1 to 12</mat-error>
         </mat-form-field>
 
         <mat-form-field appearance="fill">
@@ -194,6 +198,8 @@
         <mat-form-field appearance="fill">
           <mat-label>Engine CC</mat-label>
           <input matInput type="number" formControlName="engineCC"/>
+          <mat-error *ngIf="form.get('engineCC')?.hasError('required')">Required</mat-error>
+          <mat-error *ngIf="form.get('engineCC')?.hasError('max')">Too large for an engine CC</mat-error>
         </mat-form-field>
 
         <mat-form-field appearance="fill">
@@ -204,6 +210,7 @@
         <mat-form-field appearance="fill">
           <mat-label>Seating Capacity</mat-label>
           <input matInput type="number" formControlName="seatingCapacity"/>
+          <mat-error *ngIf="form.get('seatingCapacity')?.hasError('max') || form.get('seatingCapacity')?.hasError('wholeNumber')">Enter a whole number</mat-error>
         </mat-form-field>
 
       </div>
@@ -219,7 +226,8 @@
           <input matInput [matDatepicker]="dorPicker" formControlName="dateOfRegistration" />
           <mat-datepicker-toggle matSuffix [for]="dorPicker"></mat-datepicker-toggle>
           <mat-datepicker #dorPicker></mat-datepicker>
-          <mat-error *ngIf="form.get('dateOfRegistration')?.hasError('required')">Date of registration is required</mat-error>
+          <mat-error *ngIf="badDate('dateOfRegistration')">Enter the date as DD-MM-YYYY</mat-error>
+          <mat-error *ngIf="form.get('dateOfRegistration')?.hasError('required') && !badDate('dateOfRegistration')">Date of registration is required</mat-error>
         </mat-form-field>
 
         <mat-form-field appearance="fill">
@@ -305,6 +313,7 @@
           <input matInput [matDatepicker]="insurancePicker" formControlName="insuranceValidUpTo" />
           <mat-datepicker-toggle matSuffix [for]="insurancePicker"></mat-datepicker-toggle>
           <mat-datepicker #insurancePicker></mat-datepicker>
+          <mat-error *ngIf="badDate('insuranceValidUpTo')">Enter the date as DD-MM-YYYY</mat-error>
         </mat-form-field>
 
         <mat-form-field appearance="fill">
@@ -330,6 +339,7 @@
           <input matInput [matDatepicker]="permitValidPicker" formControlName="permitValidUpTo"/>
           <mat-datepicker-toggle matSuffix [for]="permitValidPicker"></mat-datepicker-toggle>
           <mat-datepicker #permitValidPicker></mat-datepicker>
+          <mat-error *ngIf="badDate('permitValidUpTo')">Enter the date as DD-MM-YYYY</mat-error>
         </mat-form-field>
 
         <mat-form-field appearance="fill">
@@ -342,6 +352,7 @@
           <input matInput [matDatepicker]="permitIssuedPicker" formControlName="permitIssued"/>
           <mat-datepicker-toggle matSuffix [for]="permitIssuedPicker"></mat-datepicker-toggle>
           <mat-datepicker #permitIssuedPicker></mat-datepicker>
+          <mat-error *ngIf="badDate('permitIssued')">Enter the date as DD-MM-YYYY</mat-error>
         </mat-form-field>
 
         <mat-form-field appearance="fill">
@@ -349,6 +360,7 @@
           <input matInput [matDatepicker]="permitFromPicker" formControlName="permitFrom"/>
           <mat-datepicker-toggle matSuffix [for]="permitFromPicker"></mat-datepicker-toggle>
           <mat-datepicker #permitFromPicker></mat-datepicker>
+          <mat-error *ngIf="badDate('permitFrom')">Enter the date as DD-MM-YYYY</mat-error>
         </mat-form-field>
 
         <mat-form-field appearance="fill">
@@ -361,6 +373,7 @@
           <input matInput [matDatepicker]="fitnessValidPicker" formControlName="fitnessValidTo"/>
           <mat-datepicker-toggle matSuffix [for]="fitnessValidPicker"></mat-datepicker-toggle>
           <mat-datepicker #fitnessValidPicker></mat-datepicker>
+          <mat-error *ngIf="badDate('fitnessValidTo')">Enter the date as DD-MM-YYYY</mat-error>
         </mat-form-field>
 
       </div>
@@ -381,6 +394,7 @@
           <input matInput [matDatepicker]="pollutionPicker" formControlName="pollutionCertificateUpto"/>
           <mat-datepicker-toggle matSuffix [for]="pollutionPicker"></mat-datepicker-toggle>
           <mat-datepicker #pollutionPicker></mat-datepicker>
+          <mat-error *ngIf="badDate('pollutionCertificateUpto')">Enter the date as DD-MM-YYYY</mat-error>
         </mat-form-field>
 
         <mat-form-field appearance="fill">
@@ -388,6 +402,7 @@
           <input matInput [matDatepicker]="taxPicker" formControlName="taxUpto"/>
           <mat-datepicker-toggle matSuffix [for]="taxPicker"></mat-datepicker-toggle>
           <mat-datepicker #taxPicker></mat-datepicker>
+          <mat-error *ngIf="badDate('taxUpto')">Enter the date as DD-MM-YYYY</mat-error>
         </mat-form-field>
 
         <mat-form-field appearance="fill">
@@ -395,6 +410,7 @@
           <input matInput [matDatepicker]="taxPaidPicker" formControlName="taxPaidUpTo"/>
           <mat-datepicker-toggle matSuffix [for]="taxPaidPicker"></mat-datepicker-toggle>
           <mat-datepicker #taxPaidPicker></mat-datepicker>
+          <mat-error *ngIf="badDate('taxPaidUpTo')">Enter the date as DD-MM-YYYY</mat-error>
         </mat-form-field>
 
       </div>
@@ -443,6 +459,7 @@
           <input matInput [matDatepicker]="mfgPicker" formControlName="manufacturedDate"/>
           <mat-datepicker-toggle matSuffix [for]="mfgPicker"></mat-datepicker-toggle>
           <mat-datepicker #mfgPicker></mat-datepicker>
+          <mat-error *ngIf="badDate('manufacturedDate')">Enter the date as DD-MM-YYYY</mat-error>
         </mat-form-field>
 
       </div>
@@ -524,6 +541,7 @@
 
     <!-- ACTION BUTTONS -->
     <fieldset>
+      <div *ngIf="saveError" class="pg-error" role="alert">{{ saveError }}</div>
       <div class="button-group" style="margin-top: 1rem; display: flex; gap: 1rem;">
 
         <button

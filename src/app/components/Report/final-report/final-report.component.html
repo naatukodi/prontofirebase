@@ -72,7 +72,7 @@
 
           <!-- No range is a different thing from a range of zero. -->
           <div class="rphv-range-row rphv-range-none" *ngIf="!hasRange()">
-            {{ rangeLoading ? 'Fetching market range…' : 'Market range not available for this vehicle.' }}
+            {{ rangeLoading ? 'Fetching market range…' : rangeNote }}
           </div>
 
           <div class="rphv-in-range" [class.rphv-out]="hasRange() && !isInRange()" *ngIf="hasRange()">
